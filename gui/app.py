@@ -145,18 +145,21 @@ MODEL_OPTIONS = {
     "K-Means": "K-Means (unsupervised)",
 }
 PAGES = {
-    "🖼️  Image · Flowers": "image",
-    "💬  Text · SMS": "text",
-    "📈  Numerical · Cars": "numerical",
+    "Image · Flowers": "image",
+    "Text · SMS": "text",
+    "Numerical · Cars": "numerical",
 }
+
+
+def _render_html(markup: str):
+    compact = "".join(line.strip() for line in markup.splitlines() if line.strip())
+    st.markdown(compact, unsafe_allow_html=True)
 
 
 def inject_css():
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
         :root {
             --bg: #080b16;
             --surface: rgba(20, 27, 48, 0.72);
@@ -170,7 +173,7 @@ def inject_css():
         }
 
         html, body, [class*="css"], .stApp, .stMarkdown, input, textarea, button {
-            font-family: 'Inter', system-ui, sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
         }
 
         .stApp {
@@ -184,6 +187,9 @@ def inject_css():
 
         [data-testid="stHeader"] { background: transparent; }
         #MainMenu, footer { visibility: hidden; }
+        [data-testid="stAppDeployButton"],
+        [data-testid="stToolbar"],
+        [data-testid="stMainMenu"] { display: none !important; }
 
         .block-container {
             max-width: 1180px;
@@ -214,7 +220,7 @@ def inject_css():
             box-shadow: 0 14px 30px -14px rgba(139, 92, 246, 0.9);
         }
         .brand-title {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Segoe UI Semibold', 'Segoe UI', system-ui, sans-serif;
             font-size: 1.12rem;
             font-weight: 700;
             color: #f8fafc;
@@ -229,32 +235,38 @@ def inject_css():
             margin-top: 2px;
         }
 
-        [data-testid="stSidebar"] div[role="radiogroup"] {
+        [data-testid="stSidebar"] [data-testid="stRadioGroup"] {
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
-        [data-testid="stSidebar"] div[role="radiogroup"] > label {
+        [data-testid="stSidebar"] [data-testid="stRadioGroup"] > div { margin: 0; }
+        [data-testid="stSidebar"] [data-testid="stRadioOption"] {
+            display: flex;
+            align-items: center;
             width: 100%;
-            padding: 10px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(148, 163, 184, 0.14);
-            background: rgba(255, 255, 255, 0.025);
-            transition: all 0.16s ease;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            transition: background 0.16s ease, border-color 0.16s ease;
             cursor: pointer;
         }
-        [data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
+        [data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {
             background: rgba(139, 92, 246, 0.1);
-            border-color: rgba(139, 92, 246, 0.4);
+            border-color: rgba(139, 92, 246, 0.35);
         }
-        [data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(34, 211, 238, 0.12));
-            border-color: rgba(139, 92, 246, 0.65);
-            box-shadow: 0 12px 30px -18px rgba(139, 92, 246, 0.95);
+        [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.24), rgba(34, 211, 238, 0.1));
+            border-color: rgba(139, 92, 246, 0.55);
         }
-        [data-testid="stSidebar"] div[role="radiogroup"] > label p {
+        [data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child {
+            display: none;
+        }
+        [data-testid="stSidebar"] [data-testid="stRadioOption"] p {
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
+            margin: 0;
         }
 
         .side-label {
@@ -297,8 +309,8 @@ def inject_css():
 
         .hero {
             position: relative;
-            padding: 30px 32px;
-            border-radius: 24px;
+            padding: 26px 28px;
+            border-radius: 18px;
             border: 1px solid rgba(148, 163, 184, 0.16);
             background:
                 radial-gradient(600px 220px at 0% 0%, rgba(139, 92, 246, 0.2), transparent 62%),
@@ -322,11 +334,11 @@ def inject_css():
             font-weight: 600;
         }
         .hero-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2.45rem;
-            line-height: 1.04;
-            letter-spacing: -0.035em;
-            margin: 10px 0 10px;
+            font-family: 'Segoe UI Semibold', 'Segoe UI', system-ui, sans-serif;
+            font-size: 2.1rem;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            margin: 8px 0 8px;
             color: #f8fafc;
         }
         .hero-title span {
@@ -422,7 +434,7 @@ def inject_css():
             font-weight: 600;
         }
         .result-title {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Segoe UI Semibold', 'Segoe UI', system-ui, sans-serif;
             font-size: 1.75rem;
             font-weight: 600;
             color: #f8fafc;
@@ -435,7 +447,7 @@ def inject_css():
             text-align: right;
         }
         .conf-num {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Segoe UI Semibold', 'Segoe UI', system-ui, sans-serif;
             font-size: 1.55rem;
             font-weight: 600;
             color: #ffffff;
@@ -520,7 +532,7 @@ def inject_css():
             margin-bottom: 8px;
         }
         .empty-title {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Segoe UI Semibold', 'Segoe UI', system-ui, sans-serif;
             font-size: 1.3rem;
             font-weight: 600;
             color: #e9eefb;
@@ -641,18 +653,21 @@ def inject_css():
             box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14) !important;
         }
 
-        [data-testid="stSegmentedControl"] button,
+        [data-testid="stButtonGroup"] > div[role="radiogroup"] { gap: 6px; }
         [data-testid="stButtonGroup"] button {
             border-radius: 10px !important;
             border: 1px solid rgba(148, 163, 184, 0.18) !important;
             background: rgba(255, 255, 255, 0.02) !important;
             color: #b9c4d6 !important;
-            font-weight: 500 !important;
+            font-weight: 600 !important;
+            padding: 7px 14px !important;
         }
-        [data-testid="stSegmentedControl"] button[aria-checked="true"],
-        [data-testid="stSegmentedControl"] button[kind="segmented_controlActive"],
-        [data-testid="stButtonGroup"] button[aria-pressed="true"] {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(34, 211, 238, 0.16)) !important;
+        [data-testid="stButtonGroup"] button:hover {
+            border-color: rgba(139, 92, 246, 0.5) !important;
+            background: rgba(139, 92, 246, 0.1) !important;
+        }
+        [data-testid="stButtonGroup"] button[aria-checked="true"] {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.34), rgba(34, 211, 238, 0.16)) !important;
             border-color: rgba(139, 92, 246, 0.6) !important;
             color: #ffffff !important;
         }
@@ -677,7 +692,7 @@ def render_hero(eyebrow: str, title: str, accent: str, subtitle: str, chips: lis
         f'<span class="chip{" accent" if index == 0 else ""}">{html.escape(chip)}</span>'
         for index, chip in enumerate(chips)
     )
-    st.markdown(
+    _render_html(
         f"""
         <div class="hero">
             <div class="hero-eyebrow">{html.escape(eyebrow)}</div>
@@ -686,13 +701,12 @@ def render_hero(eyebrow: str, title: str, accent: str, subtitle: str, chips: lis
             <div class="chip-row">{chip_html}</div>
         </div>
         """,
-        unsafe_allow_html=True,
     )
 
 
 def render_empty_state(icon: str, title: str, text: str, chips: list[str]):
     chip_html = "".join(f'<span class="chip">{html.escape(chip)}</span>' for chip in chips)
-    st.markdown(
+    _render_html(
         f"""
         <div class="empty-card">
             <div class="empty-icon">{icon}</div>
@@ -701,7 +715,6 @@ def render_empty_state(icon: str, title: str, text: str, chips: list[str]):
             <div class="chip-row">{chip_html}</div>
         </div>
         """,
-        unsafe_allow_html=True,
     )
 
 
@@ -758,7 +771,7 @@ def render_result_card(
     )
     note_html = f'<div class="result-note">{html.escape(note)}</div>' if note else ""
     footer_html = f'<div class="result-foot">{html.escape(footer)}</div>' if footer else ""
-    st.markdown(
+    _render_html(
         f"""
         <div class="result-card">
             <div class="result-glow" style="background:{accent}"></div>
@@ -775,7 +788,6 @@ def render_result_card(
             {footer_html}
         </div>
         """,
-        unsafe_allow_html=True,
     )
 
 
@@ -808,7 +820,15 @@ def load_sample_images():
         files = sorted(class_dir.glob("*.jpg"))
         if files:
             chosen = files[len(files) // 2]
-            samples.append((class_dir.name, chosen.name, chosen.read_bytes()))
+            with Image.open(chosen) as image:
+                thumbnail = ImageOps.fit(
+                    image.convert("RGB"), (240, 240), method=Image.LANCZOS
+                )
+                buffer = io.BytesIO()
+                thumbnail.save(buffer, format="JPEG", quality=88)
+            samples.append(
+                (class_dir.name, chosen.name, chosen.read_bytes(), buffer.getvalue())
+            )
     return samples
 
 
@@ -872,15 +892,20 @@ def image_page():
         if not samples:
             st.info("No sample images found in the dataset folder.")
         else:
-            st.markdown('<div class="field-label">Pick a sample image</div>', unsafe_allow_html=True)
+            _render_html('<div class="field-label">Pick a sample image</div>')
             columns = st.columns(len(samples))
-            for column, (class_name, file_name, data) in zip(columns, samples):
+            for column, (class_name, _file_name, _data, thumbnail) in zip(columns, samples):
                 with column:
-                    st.image(data, use_container_width=True)
+                    st.image(thumbnail, use_container_width=True)
                     if st.button(
                         class_name.title(),
                         key=f"sample_{class_name}",
                         use_container_width=True,
+                        type=(
+                            "primary"
+                            if class_name == st.session_state.get("sample_class")
+                            else "secondary"
+                        ),
                     ):
                         st.session_state["sample_class"] = class_name
             chosen_class = st.session_state.get("sample_class")
@@ -921,7 +946,7 @@ def image_page():
     with left:
         with st.container(border=True):
             st.image(image_bytes, use_container_width=True)
-            st.markdown(
+            _render_html(
                 f"""
                 <div class="image-caption">
                     <span class="name">{html.escape(image_name or "image")}</span>
@@ -929,11 +954,10 @@ def image_page():
                     <span class="meta">{width}×{height}px</span>
                 </div>
                 """,
-                unsafe_allow_html=True,
             )
 
     with right:
-        st.markdown('<div class="field-label">Choose a model</div>', unsafe_allow_html=True)
+        _render_html('<div class="field-label">Choose a model</div>')
         choice = st.segmented_control(
             "Model",
             list(MODEL_OPTIONS),
@@ -976,10 +1000,9 @@ def image_page():
                 footer=f"Model · {result.get('model')}",
             )
         else:
-            st.markdown(
+            _render_html(
                 '<div class="result-note" style="margin-top:16px">Choose a model and press '
                 "<b>Classify image</b> to see the prediction, confidence, and class probabilities.</div>",
-                unsafe_allow_html=True,
             )
 
 
@@ -1002,7 +1025,7 @@ def text_page():
     left, right = st.columns([1.05, 0.95], gap="large")
 
     with left:
-        st.markdown('<div class="field-label">Quick examples</div>', unsafe_allow_html=True)
+        _render_html('<div class="field-label">Quick examples</div>')
         example_columns = st.columns(2)
         if example_columns[0].button("Try a spam message", use_container_width=True):
             st.session_state.sms_text = SPAM_EXAMPLE
@@ -1017,14 +1040,13 @@ def text_page():
         )
         words = len(text.split())
         characters = len(text)
-        st.markdown(
+        _render_html(
             f"""
             <div class="counters">
                 <span class="meta">{words} words</span>
                 <span class="meta">{characters} characters</span>
             </div>
             """,
-            unsafe_allow_html=True,
         )
         predict_clicked = st.button(
             "Classify message",
@@ -1077,24 +1099,7 @@ def numerical_page():
         ["Encode categoricals", "Scale features", "Predict price"],
     )
 
-    existing = sorted(
-        path.name
-        for directory in [
-            REPO_ROOT / "models",
-            REPO_ROOT / "image_classification" / "models",
-        ]
-        if directory.exists()
-        for path in directory.glob("*")
-        if path.suffix in {".pkl", ".joblib"}
-    )
-    if existing:
-        st.markdown('<div class="field-label" style="margin-top:24px">Available saved artifacts</div>', unsafe_allow_html=True)
-        st.markdown(
-            '<div class="chip-row">'
-            + "".join(f'<span class="chip">{html.escape(name)}</span>' for name in existing)
-            + "</div>",
-            unsafe_allow_html=True,
-        )
+
 
 
 def main():
@@ -1107,7 +1112,7 @@ def main():
     inject_css()
 
     with st.sidebar:
-        st.markdown(
+        _render_html(
             """
             <div class="brand">
                 <div class="brand-mark">✦</div>
@@ -1117,21 +1122,18 @@ def main():
                 </div>
             </div>
             """,
-            unsafe_allow_html=True,
         )
         selection = st.radio("Navigate", list(PAGES), label_visibility="collapsed")
-        st.markdown('<div class="side-label">Model status</div>', unsafe_allow_html=True)
-        st.markdown(
+        _render_html('<div class="side-label">Model status</div>')
+        _render_html(
             """
             <div class="status-row"><span class="dot ready"></span> Image models loaded</div>
             <div class="status-row"><span class="dot ready"></span> Text pipeline loaded</div>
             <div class="status-row"><span class="dot pending"></span> Regression pending</div>
             """,
-            unsafe_allow_html=True,
         )
-        st.markdown(
-            '<div class="side-foot">Models are loaded from disk at prediction time. Nothing is retrained inside this app.</div>',
-            unsafe_allow_html=True,
+        _render_html(
+            '<div class="side-foot">Models are loaded from disk at prediction time. Nothing is retrained inside this app.</div>'
         )
 
     page = PAGES[selection]
@@ -1142,9 +1144,8 @@ def main():
     else:
         numerical_page()
 
-    st.markdown(
-        '<div class="footer">Built with Streamlit · Saved models only · No retraining</div>',
-        unsafe_allow_html=True,
+    _render_html(
+        '<div class="footer">Built with Streamlit · Saved models only · No retraining</div>'
     )
 
 
