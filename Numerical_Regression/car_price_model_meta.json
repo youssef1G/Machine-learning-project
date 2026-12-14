@@ -1,0 +1,206 @@
+{
+  "model_name": "Stacking (Linear Regression + Random Forest)",
+  "current_year": 2026,
+  "metrics": {
+    "model": "Stacking",
+    "mae": 6099.545626596773,
+    "rmse": 9611.173883212168,
+    "r2": 0.7987233420375507
+  },
+  "baseline_metrics": {
+    "LinearRegression": {
+      "model": "LinearRegression",
+      "mae": 6872.343799863876,
+      "rmse": 10601.098481232842,
+      "r2": 0.7551262219890021
+    },
+    "RandomForest": {
+      "model": "RandomForest",
+      "mae": 6452.472601504522,
+      "rmse": 10154.541733609716,
+      "r2": 0.7753216626445938
+    }
+  },
+  "rows": {
+    "total": 3528,
+    "train": 2822,
+    "test": 706
+  },
+  "numeric": {
+    "model_year": {
+      "min": 2000,
+      "max": 2024,
+      "default": 2017
+    },
+    "milage": {
+      "min": 100,
+      "max": 202055,
+      "default": 56000
+    },
+    "horsepower": {
+      "min": 101.0,
+      "max": 550.0,
+      "default": 310.0
+    },
+    "engine_size": {
+      "min": 0.65,
+      "max": 7.0,
+      "default": 3.5
+    },
+    "cylinders": {
+      "min": 3.0,
+      "max": 12.0,
+      "default": 6.0
+    }
+  },
+  "options": {
+    "brand": [
+      "Ford",
+      "BMW",
+      "Chevrolet",
+      "Mercedes-Benz",
+      "Audi",
+      "Toyota",
+      "Lexus",
+      "Porsche",
+      "Jeep",
+      "Land Rover",
+      "Nissan",
+      "Cadillac",
+      "RAM",
+      "GMC",
+      "Kia",
+      "Tesla",
+      "Hyundai",
+      "Dodge",
+      "Subaru",
+      "Acura",
+      "Honda",
+      "INFINITI",
+      "Mazda",
+      "Volkswagen",
+      "Lincoln",
+      "Jaguar",
+      "Volvo",
+      "MINI",
+      "Maserati",
+      "Buick",
+      "Chrysler",
+      "Genesis"
+    ],
+    "fuel_type": [
+      "Gasoline",
+      "Hybrid",
+      "E85 Flex Fuel",
+      "Diesel",
+      "Plug-In Hybrid",
+      "\u2013",
+      "not supported"
+    ],
+    "ext_col": [
+      "Black",
+      "White",
+      "Gray",
+      "Silver",
+      "Blue",
+      "Red",
+      "Other",
+      "Green",
+      "Brown",
+      "Beige",
+      "Gold",
+      "Orange",
+      "Yellow",
+      "Purple",
+      "Unknown"
+    ],
+    "int_col": [
+      "Black",
+      "Beige",
+      "Gray",
+      "Brown",
+      "Red",
+      "Unknown",
+      "White",
+      "Other",
+      "Blue",
+      "Orange",
+      "Silver",
+      "Gold",
+      "Green",
+      "Yellow"
+    ],
+    "accident": [
+      "None reported",
+      "At least 1 accident or damage reported",
+      "Unknown"
+    ],
+    "clean_title": [
+      "Yes",
+      "Unknown"
+    ],
+    "transmission_type": [
+      "Automatic",
+      "Manual",
+      "CVT",
+      "Other"
+    ],
+    "model_family": [
+      "rover",
+      "model",
+      "wrangler",
+      "f-150",
+      "mustang",
+      "1500",
+      "corvette",
+      "e-class",
+      "silverado",
+      "f-250",
+      "camaro",
+      "escalade",
+      "911",
+      "amg",
+      "suburban",
+      "expedition",
+      "x5",
+      "m3",
+      "rx",
+      "grand",
+      "yukon",
+      "cayenne",
+      "c-class",
+      "explorer",
+      "sierra",
+      "gx",
+      "bronco",
+      "2500",
+      "sl-class",
+      "highlander",
+      "q5",
+      "4runner",
+      "tundra",
+      "macan",
+      "m4",
+      "panamera",
+      "tahoe",
+      "s-class"
+    ]
+  },
+  "top_models": [
+    "rover",
+    "model",
+    "wrangler",
+    "f-150",
+    "mustang",
+    "1500",
+    "corvette",
+    "e-class",
+    "silverado",
+    "f-250",
+    "camaro",
+    "escalade",
+    "911",
+    "amg",
+    "suburban"
+  ]
+}

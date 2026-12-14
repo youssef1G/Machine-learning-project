@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
+import sys
 from pathlib import Path
 
 import joblib
 import numpy as np
+import pandas as pd
 import streamlit as st
 from PIL import Image, ImageOps
 
@@ -131,7 +134,15 @@ GUI_DIR = Path(__file__).resolve().parent
 REPO_ROOT = GUI_DIR.parent
 IMAGE_MODELS_DIR = REPO_ROOT / "image_classification" / "models"
 TEXT_MODEL_PATH = REPO_ROOT / "part_c_text" / "spam_model.joblib"
+CAR_MODEL_PATH = REPO_ROOT / "Numerical_Regression" / "car_price_model.joblib"
+CAR_META_PATH = REPO_ROOT / "Numerical_Regression" / "car_price_model_meta.json"
 SAMPLE_DIR = REPO_ROOT / "image_classification" / "dataset" / "flowers"
+
+# The text model pipeline stores a reference to part_c_text/text_cleaning.py,
+# so that folder must be importable before the model is unpickled.
+TEXT_UTILS_DIR = REPO_ROOT / "part_c_text"
+if str(TEXT_UTILS_DIR) not in sys.path:
+    sys.path.insert(0, str(TEXT_UTILS_DIR))
 
 IMAGE_MODEL_FILES = {
     "Logistic Regression": "best_logistic_model.pkl",
@@ -168,6 +179,22 @@ def inject_css():
 @st.cache_resource(show_spinner=False)
 def load_artifact(path_str: str):
     return joblib.load(path_str)
+
+
+TEXT_MODEL_LABELS = {
+    "LogisticRegression": "Logistic Regression",
+    "LinearSVC": "Linear SVM",
+    "SVC": "SVM",
+    "KNeighborsClassifier": "KNN",
+}
+
+
+@st.cache_resource(show_spinner=False)
+def text_model_label() -> str:
+    model = load_artifact(str(TEXT_MODEL_PATH))
+    step = model.named_steps.get("classifier") if hasattr(model, "named_steps") else model
+    name = type(step).__name__
+    return TEXT_MODEL_LABELS.get(name, name)
 
 
 @st.cache_data(show_spinner="Extracting image features...")
@@ -387,11 +414,13 @@ def image_page():
 
 def text_page():
     st.markdown("### SMS spam detection")
-    st.caption("TF-IDF + Logistic Regression labels a message as spam or ham.")
 
     if not TEXT_MODEL_PATH.exists():
         st.error(f"Text model not found: {TEXT_MODEL_PATH}")
         return
+
+    model_label = text_model_label()
+    st.caption(f"TF-IDF + {model_label} labels a message as spam or ham.")
 
     st.session_state.setdefault("sms_text", "")
     left, right = st.columns([1.05, 0.95], gap="large")
@@ -434,23 +463,184 @@ def text_page():
             render_result(
                 result["label"],
                 result.get("probabilities"),
-                footer="Model · TF-IDF + Logistic Regression",
+                footer=f"Model · TF-IDF + {model_label}",
             )
         else:
             st.info("Type a message or load an example, then press Classify message.")
 
 
+@st.cache_data(show_spinner=False)
+def load_car_meta(path_str: str):
+    return json.loads(Path(path_str).read_text(encoding="utf-8"))
+
+
+def build_car_frame(values: dict, current_year: int) -> pd.DataFrame:
+    age = max(current_year - int(values["model_year"]), 0)
+    return pd.DataFrame(
+        [
+            {
+                "milage": float(values["milage"]),
+                "horsepower": float(values["horsepower"]),
+                "cylinders": float(values["cylinders"]),
+                "turbo": int(values["turbo"]),
+                "engine_size": float(values["engine_size"]),
+                "car_age": float(age),
+                "mileage_per_year": float(values["milage"]) / max(age, 1),
+                "brand": values["brand"],
+                "fuel_type": values["fuel_type"],
+                "ext_col": values["ext_col"],
+                "int_col": values["int_col"],
+                "accident": values["accident"],
+                "clean_title": values["clean_title"],
+                "transmission_type": values["transmission_type"],
+                "model_family": values["model_family"],
+            }
+        ]
+    )
+
+
 def numerical_page():
     st.markdown("### Car price prediction")
-    st.caption("Part A · numerical regression")
+    st.caption("Part A · uses the saved stacking regressor from the car price notebook.")
 
-    with st.container(border=True):
-        st.markdown("**Regression models are not saved yet**")
-        st.write(
-            "The numerical part currently contains preprocessing and EDA only. "
-            "Once a regression pipeline is saved, this tab will load it and predict prices."
+    if not CAR_MODEL_PATH.exists() or not CAR_META_PATH.exists():
+        st.error("The saved car price model or its metadata is missing.")
+        return
+
+    meta = load_car_meta(str(CAR_META_PATH))
+    numeric = meta["numeric"]
+    options = meta["options"]
+    metrics = meta["metrics"]
+
+    left, right = st.columns([1.55, 1.0], gap="large")
+
+    with left:
+        with st.form("car_price_form", border=True):
+            st.markdown("**Car details**")
+
+            row_one = st.columns(2)
+            brand = row_one[0].selectbox(
+                "Brand",
+                options["brand"],
+                index=options["brand"].index("Ford"),
+            )
+            model_family = row_one[1].selectbox(
+                "Model family",
+                options["model_family"],
+                index=options["model_family"].index("f-150"),
+                format_func=str.title,
+            )
+
+            row_two = st.columns(2)
+            model_year = row_two[0].slider(
+                "Model year",
+                int(numeric["model_year"]["min"]),
+                int(numeric["model_year"]["max"]),
+                int(numeric["model_year"]["default"]),
+            )
+            milage = row_two[1].slider(
+                "Mileage (mi)",
+                int(numeric["milage"]["min"]),
+                int(numeric["milage"]["max"]),
+                int(numeric["milage"]["default"]),
+                step=1000,
+            )
+
+            row_three = st.columns(2)
+            horsepower = row_three[0].slider(
+                "Horsepower",
+                int(numeric["horsepower"]["min"]),
+                int(numeric["horsepower"]["max"]),
+                int(numeric["horsepower"]["default"]),
+                step=5,
+            )
+            engine_size = row_three[1].slider(
+                "Engine size (L)",
+                float(numeric["engine_size"]["min"]),
+                float(numeric["engine_size"]["max"]),
+                float(numeric["engine_size"]["default"]),
+                step=0.1,
+            )
+
+            row_four = st.columns(2)
+            cylinders = row_four[0].selectbox("Cylinders", [3, 4, 5, 6, 8, 10, 12], index=3)
+            turbo = row_four[1].checkbox("Turbocharged", value=False)
+
+            row_five = st.columns(2)
+            fuel_type = row_five[0].selectbox("Fuel type", options["fuel_type"])
+            transmission_type = row_five[1].selectbox(
+                "Transmission", options["transmission_type"]
+            )
+
+            row_six = st.columns(2)
+            ext_col = row_six[0].selectbox("Exterior color", options["ext_col"])
+            int_col = row_six[1].selectbox("Interior color", options["int_col"])
+
+            row_seven = st.columns(2)
+            accident = row_seven[0].selectbox("Accident history", options["accident"])
+            clean_title = row_seven[1].selectbox("Clean title", options["clean_title"])
+
+            submitted = st.form_submit_button(
+                "Estimate price", type="primary", use_container_width=True
+            )
+
+    values = {
+        "brand": brand,
+        "model_family": model_family,
+        "model_year": model_year,
+        "milage": milage,
+        "horsepower": horsepower,
+        "engine_size": engine_size,
+        "cylinders": cylinders,
+        "turbo": turbo,
+        "fuel_type": fuel_type,
+        "transmission_type": transmission_type,
+        "ext_col": ext_col,
+        "int_col": int_col,
+        "accident": accident,
+        "clean_title": clean_title,
+    }
+    values_key = hashlib.md5(
+        json.dumps(values, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+
+    if submitted:
+        frame = build_car_frame(values, int(meta["current_year"]))
+        with st.spinner("Running the model..."):
+            model = load_artifact(str(CAR_MODEL_PATH))
+            price = float(np.expm1(model.predict(frame)[0]))
+        st.session_state["car_result"] = {"key": values_key, "price": price}
+
+    with right:
+        st.caption("Saved model")
+        st.markdown(f"**{meta['model_name']}**")
+        metric_columns = st.columns(3)
+        metric_columns[0].metric("Test MAE", f"${metrics['mae']:,.0f}")
+        metric_columns[1].metric("Test RMSE", f"${metrics['rmse']:,.0f}")
+        metric_columns[2].metric("Test R²", f"{metrics['r2']:.2f}")
+        st.caption(
+            f"Trained on {meta['rows']['train']:,} cars · "
+            f"tested on {meta['rows']['test']:,} held-out cars"
         )
-        st.caption("Planned flow: encode categoricals · scale features · predict price")
+        st.divider()
+
+        result = st.session_state.get("car_result")
+        if result and result.get("key") == values_key:
+            with st.container(border=True):
+                st.caption("Estimated price")
+                st.markdown(
+                    "<div style='font-size:2.4rem;font-weight:700;line-height:1.2'>"
+                    f"${result['price']:,.0f}</div>",
+                    unsafe_allow_html=True,
+                )
+                low = max(result["price"] - metrics["mae"], 0)
+                high = result["price"] + metrics["mae"]
+                st.caption(
+                    f"Typical error range · ${low:,.0f} – ${high:,.0f} (±1 test MAE)"
+                )
+                st.caption("Log-price prediction converted back to dollars.")
+        else:
+            st.info("Fill in the car details and press Estimate price.")
 
 
 def main():
