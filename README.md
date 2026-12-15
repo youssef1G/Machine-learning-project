@@ -69,8 +69,7 @@ The data is included in the repository, so no download step is required.
   `car_price_model_meta.json`. The model is trained on cars priced up to $100,000.
 - **Part B:** Logistic Regression, KNN, K-Means, PCA and scaler in
   `image_classification/models/`.
-- **Part C:** cleaning + TF-IDF + Linear SVC pipeline in `spam_model.joblib`. The cleaner
-  is defined in the notebook and saved with `cloudpickle`, so no extra module is needed.
+- **Part C:** TF-IDF + Logistic Regression pipeline in `spam_model.joblib`.
 
 ## Project layout
 
