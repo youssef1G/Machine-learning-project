@@ -12,6 +12,59 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, ImageOps
 
+
+def _ensure_sklearn_ensemble() -> None:
+    try:
+        import sklearn.ensemble  # noqa: F401
+        return
+    except Exception:
+        pass
+
+    import os
+    import types
+
+    for key in [
+        k
+        for k in list(sys.modules)
+        if k == "sklearn.ensemble" or k.startswith("sklearn.ensemble.")
+    ]:
+        sys.modules.pop(key, None)
+
+    import sklearn
+
+    package = types.ModuleType("sklearn.ensemble")
+    package.__path__ = [os.path.join(os.path.dirname(sklearn.__file__), "ensemble")]
+    sys.modules["sklearn.ensemble"] = package
+
+    from sklearn.ensemble._forest import RandomForestClassifier, RandomForestRegressor
+    from sklearn.ensemble._stacking import StackingClassifier, StackingRegressor
+
+    package.RandomForestClassifier = RandomForestClassifier
+    package.RandomForestRegressor = RandomForestRegressor
+    package.StackingClassifier = StackingClassifier
+    package.StackingRegressor = StackingRegressor
+
+    hist_gb = types.ModuleType(
+        "sklearn.ensemble._hist_gradient_boosting.gradient_boosting"
+    )
+
+    class BaseHistGradientBoosting:
+        pass
+
+    hist_gb.BaseHistGradientBoosting = BaseHistGradientBoosting
+    hist_gb.HistGradientBoostingClassifier = type(
+        "HistGradientBoostingClassifier", (), {}
+    )
+    hist_gb.HistGradientBoostingRegressor = type(
+        "HistGradientBoostingRegressor", (), {}
+    )
+    sys.modules[
+        "sklearn.ensemble._hist_gradient_boosting.gradient_boosting"
+    ] = hist_gb
+
+
+_ensure_sklearn_ensemble()
+
 IMAGE_SIZE = (128, 128)
 ORIENTATIONS = 9
 PIXELS_PER_CELL = (8, 8)
@@ -501,7 +554,7 @@ def build_car_frame(values: dict, current_year: int) -> pd.DataFrame:
 
 def numerical_page():
     st.markdown("### Car price prediction")
-    st.caption("Part A · uses the saved stacking regressor from the car price notebook.")
+    st.caption("Part A · uses the saved regressor from the car price notebook.")
 
     if not CAR_MODEL_PATH.exists() or not CAR_META_PATH.exists():
         st.error("The saved car price model or its metadata is missing.")
@@ -519,15 +572,23 @@ def numerical_page():
             st.markdown("**Car details**")
 
             row_one = st.columns(2)
+            brand_options = options["brand"]
+            brand_default = brand_options.index("Ford") if "Ford" in brand_options else 0
             brand = row_one[0].selectbox(
                 "Brand",
-                options["brand"],
-                index=options["brand"].index("Ford"),
+                brand_options,
+                index=brand_default,
+            )
+            model_family_options = options["model_family"]
+            model_family_default = (
+                model_family_options.index("f-150")
+                if "f-150" in model_family_options
+                else 0
             )
             model_family = row_one[1].selectbox(
                 "Model family",
-                options["model_family"],
-                index=options["model_family"].index("f-150"),
+                model_family_options,
+                index=model_family_default,
                 format_func=str.title,
             )
 
