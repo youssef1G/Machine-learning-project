@@ -4,3 +4,4 @@ pandas>=2.0
 scikit-learn==1.9.1
 pillow>=10.0
 joblib>=1.4
+cloudpickle>=3.0

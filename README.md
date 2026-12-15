@@ -23,7 +23,6 @@ image_classification/
 part_c_text/
   text_classification.ipynb
   SMSSpamCollection
-  text_cleaning.py
   spam_model.joblib
 gui/
   app.py
@@ -79,7 +78,7 @@ Then:
    logic works from the repository root or from `image_classification/`. It writes the
    artifacts in `image_classification/models/`.
 3. **Part C:** open `part_c_text/text_classification.ipynb` and run it from
-   `part_c_text/`. It imports `text_cleaning.py` and writes `spam_model.joblib`.
+   `part_c_text/`. It defines the cleaner inline and writes `spam_model.joblib`.
 
 Each notebook uses fixed random seeds. Hyperparameters are chosen with cross-validation
 on the training set; the test set is used only for the final evaluation.
@@ -109,14 +108,18 @@ If an artifact is missing, run the corresponding notebook first.
   KNN's `k` is tuned with `GridSearchCV` and reported with the other models.
 - **Part B:** Logistic Regression, KNN and K-Means (with PCA and a cluster-to-label
   mapping), plus the fitted scaler.
-- **Part C:** an end-to-end pipeline (`text_cleaning` -> TF-IDF -> Linear SVC). Cleaning
-  uses scikit-learn's English stopword list, so NLTK data is not required.
+- **Part C:** an end-to-end pipeline defined in the notebook (cleaning -> TF-IDF ->
+  Linear SVC). The cleaner is defined in the notebook and saved with `cloudpickle`, so
+  the artifact is self-contained. Cleaning uses scikit-learn's English stopword list, so
+  NLTK data is not required.
 
 ## Reproducibility notes
 
 - Random states are fixed in splits and models.
 - Statistical preprocessing is fitted inside pipelines on the training split only.
 - Part C reports the TF-IDF vocabulary size and selects the model by cross-validation.
+- The Part C pipeline is saved with `cloudpickle`, so the notebook-defined cleaner is
+  stored inside the model and the GUI can load it without a helper module.
 - If a saved model emits a scikit-learn version warning, install the pinned version from
   `requirements.txt` rather than retraining.
 

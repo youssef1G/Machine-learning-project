@@ -191,12 +191,6 @@ CAR_MODEL_PATH = REPO_ROOT / "Numerical_Regression" / "car_price_model.joblib"
 CAR_META_PATH = REPO_ROOT / "Numerical_Regression" / "car_price_model_meta.json"
 SAMPLE_DIR = REPO_ROOT / "image_classification" / "dataset" / "flowers"
 
-# The text model pipeline stores a reference to part_c_text/text_cleaning.py,
-# so that folder must be importable before the model is unpickled.
-TEXT_UTILS_DIR = REPO_ROOT / "part_c_text"
-if str(TEXT_UTILS_DIR) not in sys.path:
-    sys.path.insert(0, str(TEXT_UTILS_DIR))
-
 IMAGE_MODEL_FILES = {
     "Logistic Regression": "best_logistic_model.pkl",
     "KNN": "best_knn_model.pkl",

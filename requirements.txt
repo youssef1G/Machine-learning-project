@@ -7,6 +7,7 @@ pillow>=10.0
 matplotlib>=3.8
 seaborn>=0.13
 joblib>=1.4
+cloudpickle>=3.0
 streamlit>=1.40
 jupyterlab>=4.0
 ipykernel>=6.29
