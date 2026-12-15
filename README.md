@@ -1,126 +1,86 @@
 # Machine Learning Project: Cars, Flowers and SMS Spam
 
-This repository contains the three machine-learning parts of the course project and a
-Streamlit GUI that loads the saved models.
+Three machine-learning parts plus a Streamlit GUI that loads the saved models:
 
-- **Part A:** regression on used-car listings (predict `price`)
-- **Part B:** classification of flower images into 5 classes
-- **Part C:** SMS spam vs. ham classification
-- **Part D:** Streamlit GUI for all three models (no retraining inside the GUI)
+- **Part A:** used-car price regression
+- **Part B:** flower image classification (5 classes)
+- **Part C:** SMS spam classification
+- **Part D:** Streamlit GUI
 
-## Repository structure
+## Setup (fresh machine)
 
-```text
-Numerical_Regression/
-  Part A full.ipynb
-  used_cars.csv
-  car_price_model.joblib
-  car_price_model_meta.json
-image_classification/
-  Flower_Classification.ipynb
-  dataset/flowers/{daisy,dandelion,rose,sunflower,tulip}/
-  models/*.pkl
-part_c_text/
-  text_classification.ipynb
-  SMSSpamCollection
-  spam_model.joblib
-gui/
-  app.py
-  requirements.txt
-requirements.txt
-README.md
-```
-
-## Datasets
-
-- **Part A:** used-car listings in `Numerical_Regression/used_cars.csv`. The target is the
-  car price (USD). Rows priced above $100,000 are treated as out of scope for this model.
-- **Part B:** Flowers Recognition dataset (Kaggle), 5 classes:
-  `daisy`, `dandelion`, `rose`, `sunflower`, `tulip`. The copy used is in
-  `image_classification/dataset/flowers/`.
-- **Part C:** SMS Spam Collection (UCI Machine Learning Repository),
-  <https://archive.ics.uci.edu/dataset/228/sms+spam+collection>, stored as
-  `part_c_text/SMSSpamCollection` (tab-separated, 5,573 messages).
-
-The CSV and image files are included in the repository, so no download step is required.
-
-## Setup
-
-Python 3.10+ is recommended (the project was last run on Python 3.15).
-
-```bash
+```powershell
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# Linux/macOS
-source .venv/bin/activate
-
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-The saved models were produced with scikit-learn 1.9.1. Install the versions from
-`requirements.txt` to avoid unpickling warnings.
+The saved models were built with scikit-learn 1.9.1.
 
-## Running the notebooks
+## Run the GUI
 
-Start Jupyter from the repository root:
+From the project root (`D:\Flowers_Classification`):
 
-```bash
-jupyter lab
-```
-
-Then:
-
-1. **Part A:** open `Numerical_Regression/Part A full.ipynb` and run it with the working
-   directory set to `Numerical_Regression/`. It reads `used_cars.csv` and writes
-   `car_price_model.joblib` and `car_price_model_meta.json`.
-2. **Part B:** open `image_classification/Flower_Classification.ipynb`. The dataset path
-   logic works from the repository root or from `image_classification/`. It writes the
-   artifacts in `image_classification/models/`.
-3. **Part C:** open `part_c_text/text_classification.ipynb` and run it from
-   `part_c_text/`. It defines the cleaner inline and writes `spam_model.joblib`.
-
-Each notebook uses fixed random seeds. Hyperparameters are chosen with cross-validation
-on the training set; the test set is used only for the final evaluation.
-
-## Running the GUI
-
-From the repository root:
-
-```bash
+```powershell
+.\.venv\Scripts\Activate.ps1
 streamlit run gui/app.py
 ```
 
-The GUI loads the saved artifacts and never retrains:
+Or without activating the environment:
 
-- image models from `image_classification/models/`
-- text pipeline from `part_c_text/spam_model.joblib`
-- car pipeline and metadata from `Numerical_Regression/car_price_model.joblib` and
-  `car_price_model_meta.json`
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run gui/app.py
+```
 
-If an artifact is missing, run the corresponding notebook first.
+Open the local URL printed by Streamlit. The GUI loads the saved models and does not
+retrain them.
 
-## Models and saved artifacts
+## Run the notebooks
 
-- **Part A:** preprocessing pipeline (imputation, scaling, one-hot encoding) plus a
-  stacking regressor (Linear Regression + Random Forest). The metadata file stores the
-  input ranges, categorical options, row counts and test metrics used by the GUI.
-  KNN's `k` is tuned with `GridSearchCV` and reported with the other models.
-- **Part B:** Logistic Regression, KNN and K-Means (with PCA and a cluster-to-label
-  mapping), plus the fitted scaler.
-- **Part C:** an end-to-end pipeline defined in the notebook (cleaning -> TF-IDF ->
-  Linear SVC). The cleaner is defined in the notebook and saved with `cloudpickle`, so
-  the artifact is self-contained. Cleaning uses scikit-learn's English stopword list, so
-  NLTK data is not required.
+```powershell
+.\.venv\Scripts\python.exe -m jupyter lab
+```
 
-## Reproducibility notes
+Then open and run:
 
-- Random states are fixed in splits and models.
-- Statistical preprocessing is fitted inside pipelines on the training split only.
-- Part C reports the TF-IDF vocabulary size and selects the model by cross-validation.
-- The Part C pipeline is saved with `cloudpickle`, so the notebook-defined cleaner is
-  stored inside the model and the GUI can load it without a helper module.
-- If a saved model emits a scikit-learn version warning, install the pinned version from
-  `requirements.txt` rather than retraining.
+| Notebook | Run from | Reads | Writes |
+|---|---|---|---|
+| `Numerical_Regression/Part A full.ipynb` | `Numerical_Regression/` | `used_cars.csv` | `car_price_model.joblib`, `car_price_model_meta.json` |
+| `image_classification/Flower_Classification.ipynb` | project root or `image_classification/` | `dataset/flowers/` | `models/*.pkl` |
+| `part_c_text/text_classification.ipynb` | `part_c_text/` | `SMSSpamCollection` | `spam_model.joblib` |
+
+Each notebook uses fixed seeds, selects hyperparameters with cross-validation, and uses
+the test set only for the final score.
+
+## Data
+
+- **Part A:** `Numerical_Regression/used_cars.csv` (target: `price`).
+- **Part B:** Flowers Recognition dataset (Kaggle), 5 classes: daisy, dandelion, rose,
+  sunflower, tulip; stored in `image_classification/dataset/flowers/`.
+- **Part C:** SMS Spam Collection (UCI Machine Learning Repository),
+  <https://archive.ics.uci.edu/dataset/228/sms+spam+collection>, stored in
+  `part_c_text/SMSSpamCollection`.
+
+The data is included in the repository, so no download step is required.
+
+## Saved models
+
+- **Part A:** preprocessing + stacking regressor; metadata in
+  `car_price_model_meta.json`. The model is trained on cars priced up to $100,000.
+- **Part B:** Logistic Regression, KNN, K-Means, PCA and scaler in
+  `image_classification/models/`.
+- **Part C:** cleaning + TF-IDF + Linear SVC pipeline in `spam_model.joblib`. The cleaner
+  is defined in the notebook and saved with `cloudpickle`, so no extra module is needed.
+
+## Project layout
+
+```text
+Numerical_Regression/   Part A notebook, data, model, metadata
+image_classification/   Part B notebook, dataset, models
+part_c_text/            Part C notebook, data, model
+gui/                    Streamlit app
+requirements.txt
+README.md
+```
 
 Team member details are on the project cover sheet.
